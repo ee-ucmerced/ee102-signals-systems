@@ -1,0 +1,322 @@
+\section{Announcements}
+\begin{itemize}
+    \item Midterm Exam \#3 is Wednesday December 2, from
+    \textbf{1:40--3:00 PM}.
+    \item Pset \#12: Sampling is due Wednesday December 2 at
+    \textbf{11:59 PM}, after the exam.
+    \item Wikipedia presentations: \textbf{\mbox{Monday December 7}}, in class.
+    All teams will present their actual contribution: \textbf{2--3 minutes per team}.
+    At a minimum, have your sandbox edits ready.
+    exam review in discussion that week.
+    \item Wikipedia: ``Polish your work'' is due \textbf{December 6}.
+    The final article and reflective essay are due \textbf{December 13}.
+    \item The final exam is Friday December 18, from
+    \textbf{11:30 AM--2:30 PM}, in \textbf{COB2 Room 130}.
+\end{itemize}
+
+\section{Wikipedia assignment}
+All teams will present in class on \textbf{\mbox{Monday December 7}}. Each team has
+\textbf{2--3 minutes} to present its \textbf{actual contribution}.
+At a minimum, have your sandbox edits ready by then.
+The other upcoming Wikipedia deadlines are:
+\begin{itemize}
+    \item \textbf{Sunday December 6}: Polish your work.
+    \item \textbf{Sunday December 13}: Final article and reflective essay.
+\end{itemize}
+See our
+\href{https://dashboard.wikiedu.org/courses/UC_Merced/Signal_Processing_and_Linear_Systems_(Fall_2026)/timeline}{Wiki Education course timeline}
+for the assignment activities and training modules.
+
+\section{From the Fourier Transform to the DTFT}
+So far, we have used Fourier analysis to understand signals and to design
+filters. We can use the same ideas for images. Before looking at the image
+processing slides, let's write down the Fourier transform that we can
+actually compute for an image.
+
+Recall the Fourier Transform (FT) of a continuous-time signal:
+\begin{equation}
+    X(\omega)=\int_{-\infty}^{\infty}x(t)e^{-j\omega t}\,dt.
+    \label{eq:image-ft}
+\end{equation}
+For a discrete-time signal $x[n]$, we replace the integral by a sum. This
+gives us the Discrete-Time Fourier Transform (DTFT):
+\begin{equation}
+    X(e^{j\omega})=\sum_{n=-\infty}^{\infty}x[n]e^{-j\omega n}.
+    \label{eq:image-dtft}
+\end{equation}
+Notice that time is discrete, but frequency is still continuous. We can
+choose any real value of $\omega$. Also, since $n$ is an integer,
+\[
+    e^{-j(\omega+2\pi)n}=e^{-j\omega n}e^{-j2\pi n}
+    =e^{-j\omega n}.
+\]
+So, the DTFT repeats every $2\pi$ in frequency.
+
+\section{Computing the Fourier transform: DFT}
+There are two computational issues with equation~\eqref{eq:image-dtft}.
+The sum has infinitely many terms, and we would have to evaluate it at
+infinitely many frequencies to store the entire DTFT. A computer stores
+a finite list of numbers. For an image, this list is the pixel values.
+
+Suppose we have $N$ samples, $x[0],x[1],\ldots,x[N-1]$. We compute the
+transform at $N$ equally spaced frequencies over one period:
+\[
+    \omega_k=\frac{2\pi k}{N},\qquad k=0,1,\ldots,N-1.
+\]
+This gives the Discrete Fourier Transform (DFT):
+\begin{equation}
+    X[k]=\sum_{n=0}^{N-1}x[n]e^{-j\frac{2\pi}{N}kn},
+    \qquad k=0,1,\ldots,N-1.
+    \label{eq:image-dft}
+\end{equation}
+We now have $N$ input values and $N$ frequency-domain values. To compute
+one $X[k]$, fix $k$, multiply each sample by its complex exponential, and
+add the $N$ terms. Computing all $N$ values directly takes $N^2$
+multiplications and $N(N-1)$ additions. This is a finite computation.
+
+We can recover the samples using the Inverse DFT (IDFT):
+\begin{equation}
+    x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j\frac{2\pi}{N}kn},
+    \qquad n=0,1,\ldots,N-1.
+    \label{eq:image-idft}
+\end{equation}
+The index $k$ is called a frequency bin. The $k=0$ bin is the DC component:
+\[
+    X[0]=\sum_{n=0}^{N-1}x[n].
+\]
+Thus, $X[0]/N$ is the average value of the samples.
+
+\section{Fourier transform of a 1D image}
+A 1D image is a row of pixels. Let $x[n]$ be the intensity of pixel $n$.
+We will use $0$ for black, $1$ for white, and values in between are all gray.
+Let's start with simple images and compute their DFTs using
+equation~\eqref{eq:image-dft}.
+
+% The last page (Section~\ref{sec:spectrum-atlas}) shows the images and their
+% % is the DFT magnitude, and the right panel is the same magnitude after
+% shifting the DC bin to the center. For the 1D images, the brightness of a
+% spectrum pixel is $|X[k]|/N$, on a scale from $0$ to $1$.
+
+\subsection{Example 1: All black, \texorpdfstring{$x[n]=0$}{x[n] = 0}}
+Start with ten black pixels, so $N=10$ and $x[n]=0$ for
+$n=0,1,\ldots,9$. Find $X[k]$ and interpret the result.
+
+Substituting into the DFT,
+\[
+    X[k]=\sum_{n=0}^{9}0\cdot e^{-j\frac{2\pi}{10}kn}=0,
+    \qquad k=0,1,\ldots,9.
+\]
+\textbf{Interpretation:} Every frequency component is zero. In row~1 of
+the last page, the input is all black, and both spectrum panels are also
+all black.
+
+\subsection{All white: \texorpdfstring{$x[n]=1$}{x[n] = 1}}
+Now take ten white pixels. We have
+\[
+    X[k]=\sum_{n=0}^{9}e^{-j\frac{2\pi}{10}kn}.
+\]
+First, calculate the DC component separately. For $k=0$, every
+exponential is $1$, so
+\[
+    X[0]=\underbrace{1+1+\cdots+1}_{10\text{ terms}}=10.
+\]
+For the other bins, we need a geometric sum. Let
+$z=e^{-j2\pi k/10}$ and write
+\[
+    S=1+z+z^2+\cdots+z^9.
+\]
+Multiply by $z$ and subtract:
+\begin{align*}
+    zS&=z+z^2+\cdots+z^9+z^{10},\\
+    S-zS&=1-z^{10},\\
+    (1-z)S&=1-z^{10},\\
+    S&=\frac{1-z^{10}}{1-z},\qquad z\ne1.
+\end{align*}
+For $k=1,2,\ldots,9$, we have
+\[
+    z^{10}=e^{-j2\pi k}=1,\qquad z\ne1.
+\]
+Therefore,
+\[
+    X[k]=\frac{1-1}{1-z}=0,\qquad k=1,2,\ldots,9.
+\]
+Putting the two cases together,
+\[
+    X[k]=
+    \begin{cases}
+        10,& k=0,\\
+        0,& k=1,2,\ldots,9.
+    \end{cases}
+\]
+\textbf{Interpretation:} The image has a constant intensity and no
+variation from pixel to pixel. Its only frequency component is DC.
+In row~2 of the last page, the middle panel has one white pixel at
+$k=0$. In the right panel, that same pixel is at the center. Its
+brightness is $X[0]/10=1$.
+
+\subsection{Reading the frequency bins}
+Before trying the next images, let's understand what the positions in
+the spectrum mean. From the IDFT, bin $k$ contributes a complex
+exponential $e^{j2\pi kn/N}$. For $k=1$, the angle advances by $2\pi/N$
+each time we move one pixel. This gives one cycle across $N$ pixels.
+Bin $k=2$ gives two cycles across the image, and so on.
+
+The bins repeat after $N$:
+\[
+    e^{j2\pi(k+N)n/N}=e^{j2\pi kn/N}.
+\]
+For $N=10$, bin $9$ is also bin $-1$. We can label the bins as follows:
+\[
+\begin{array}{r|rrrrrrrrrr}
+    \text{Array index}&0&1&2&3&4&5&6&7&8&9\\
+    \text{Signed bin}&0&1&2&3&4&-5&-4&-3&-2&-1\\
+    \text{After shifting}&-5&-4&-3&-2&-1&0&1&2&3&4
+\end{array}
+\]
+Shifting rearranges the same values so that DC is in the center.
+Signed bin $s$ represents $s/N$ cycles per pixel. The bin at $s=-5$
+represents the alternating sequence $(-1)^n$, which changes every pixel.
+It is the Nyquist bin, at $1/2$ cycle per pixel.
+
+In these displays, position tells us the frequency, and brightness tells
+us its magnitude. We add the complex terms first and then take the
+magnitude. The DFT coefficients also have phase; we will see why that
+matters in the next two examples.
+
+\subsection{Example 3: All black then all white}
+Consider row~3 of the last page:
+\[
+    x=[0,0,0,0,0,1,1,1,1,1].
+\]
+At DC, $X[0]=5$. For $k\ne0$, let $z=e^{-j2\pi k/10}$ as before.
+Only the five white pixels contribute:
+\begin{align*}
+    X[k]&=z^5+z^6+z^7+z^8+z^9\\
+        &=z^5(1+z+z^2+z^3+z^4).
+\end{align*}
+For the sum in parentheses, write $S_5=1+z+z^2+z^3+z^4$. Then
+\[
+    S_5-zS_5=1-z^5,
+    \quad
+    S_5=\frac{1-z^5}{1-z}.
+\]
+So,
+\[
+    X[k]=z^5\frac{1-z^5}{1-z},\qquad k=1,\ldots,9.
+\]
+Since $z^5=e^{-j\pi k}=(-1)^k$, we get zero at every nonzero even bin.
+For odd $k$, $z^5=-1$, giving
+\[
+    X[k]=\frac{-2}{1-e^{-j2\pi k/10}}.
+\]
+Using
+\[
+    1-e^{-j\theta}
+    =e^{-j\theta/2}\left(e^{j\theta/2}-e^{-j\theta/2}\right)
+    =2j e^{-j\theta/2}\sin(\theta/2),
+\]
+the magnitude at an odd bin is
+\[
+    |X[k]|=\frac{1}{|\sin(\pi k/10)|}.
+\]
+The magnitudes, in unshifted order, are approximately
+\[
+    [5,\ 3.236,\ 0,\ 1.236,\ 0,\ 1,\ 0,\ 1.236,\ 0,\ 3.236].
+\]
+\textbf{Interpretation:} The average intensity is $1/2$, so the DC pixel
+in row~3 is gray. The largest nonzero frequency components are at signed
+bins $+1$ and $-1$. These describe the broad change between the two
+halves. The higher frequencies help describe the sharp changes in the
+repeating strip.
+
+\subsection{Example 4: All white then all black}
+Now reverse the two halves, as shown in row~4:
+\[
+    x=[1,1,1,1,1,0,0,0,0,0].
+\]
+Again, $X[0]=5$. For the other bins,
+\begin{align*}
+    X[k]&=1+z+z^2+z^3+z^4\\
+        &=\frac{1-z^5}{1-z},\qquad z=e^{-j2\pi k/10}.
+\end{align*}
+Compared with row~3, the factor $z^5$ is gone. But $|z^5|=1$, so the
+magnitudes are the same.
+
+\textbf{Interpretation:} Compare the middle panels of rows~3 and~4,
+then compare their right panels. The magnitude spectra are identical
+even though the input images are different. Moving the strip by five
+pixels changes the phase of its DFT coefficients. It does not change
+their magnitudes. Thus, a magnitude image alone does not tell us
+everything about the original image!
+
+\subsection{Example 6: Alternating pattern}
+For row~5, use
+\[
+    x=[0,1,0,1,0,1,0,1,0,1].
+\]
+The white pixels are at $n=2r+1$, for $r=0,1,\ldots,4$. Therefore,
+\begin{align*}
+    X[k]&=\sum_{r=0}^{4}e^{-j2\pi k(2r+1)/10}\\
+        &=e^{-j2\pi k/10}\sum_{r=0}^{4}e^{-j2\pi kr/5}.
+\end{align*}
+Let $q=e^{-j2\pi k/5}$. The remaining sum is
+$S=1+q+q^2+q^3+q^4$. If $q\ne1$,
+\[
+    (1-q)S=1-q^5=1-e^{-j2\pi k}=0,
+\]
+so $S=0$. If $q=1$, all five terms are $1$, so $S=5$.
+In our range $k=0,\ldots,9$, $q=1$ only at $k=0$ and $k=5$.
+Including the factor outside the sum,
+\[
+    X[0]=5,\qquad X[5]=5e^{-j\pi}=-5,
+\]
+and all other coefficients are zero.
+
+\textbf{Interpretation:} The average intensity is $1/2$. The variation
+alternates every pixel, giving five cycles across ten pixels. This is
+the Nyquist frequency. The middle panel of row~5 has two gray pixels,
+at $k=0$ and $k=5$, each with brightness $5/10=1/2$. In the right panel,
+DC is in the center and the Nyquist component is at the left edge.
+
+\subsection{Example 7: A pattern of three colors}
+For row~6, take $N=12$ and repeat $[0,1/2,1]$ four times.
+Write the pixel index as $n=3r+s$, where $r=0,1,2,3$ identifies the
+copy and $s=0,1,2$ identifies the pixel within that copy. Then
+\begin{align*}
+    X[k]&=\sum_{r=0}^{3}\sum_{s=0}^{2}
+    x[s]e^{-j2\pi k(3r+s)/12}\\
+        &=\left(\tfrac12 e^{-j2\pi k/12}+e^{-j4\pi k/12}\right)
+          \left(\sum_{r=0}^{3}e^{-j2\pi kr/4}\right).
+\end{align*}
+Let $q=e^{-j2\pi k/4}$. The sum over copies is
+$S=1+q+q^2+q^3$. For $q\ne1$,
+\[
+    (1-q)S=1-q^4=1-e^{-j2\pi k}=0,
+\]
+so $S=0$. For $q=1$, $S=4$. This happens at $k=0,4,8$.
+Thus, only three bins can be nonzero:
+\begin{align*}
+    X[0]&=4(\tfrac12+1)=6,\\
+    X[4]&=4\left(\tfrac12 e^{-j2\pi/3}+e^{-j4\pi/3}\right)
+          =-3+j\sqrt{3},\\
+    X[8]&=4\left(\tfrac12 e^{-j4\pi/3}+e^{-j8\pi/3}\right)
+          =-3-j\sqrt{3}.
+\end{align*}
+Their magnitudes are $6$, $2\sqrt{3}$, and $2\sqrt{3}$.
+
+\textbf{Interpretation:} The pattern repeats every three pixels, or four
+times across the image. Its nonzero frequency pair is at signed bins
+$+4$ and $-4$, corresponding to $\pm1/3$ cycle per pixel. In the middle
+panel of row~6, the bright pixels are at $k=0,4,8$. In the right panel,
+the two equal peaks are four bins away from DC. The DC brightness is
+$6/12=1/2$; the other two have brightness $2\sqrt{3}/12\approx0.289$.
+
+\section{Fourier Transform of 2D Images}
+See posted slides.
+\clearpage
+\section{Spectrum images for simple images}
+\label{sec:spectrum-atlas}
+\vspace{-0.5em}
+\begin{center}
+\includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{figures/spectrum_atlas.png}
+\end{center}
